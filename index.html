@@ -1,0 +1,1766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>CyberGenesis: Nishi Creation Interface v4.0 - ADVANCED</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --cyber-blue: #00d4ff;
+            --cyber-green: #00ff88;
+            --cyber-pink: #ff79c6;
+            --cyber-purple: #8a2be2;
+            --cyber-yellow: #ffed4e;
+            --cyber-red: #ff2e63;
+            --dark-bg: #0a0a0a;
+            --panel-bg: rgba(15, 15, 25, 0.95);
+            --panel-border: rgba(0, 212, 255, 0.3);
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0d0;
+        }
+
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+            font-family: 'Segoe UI', 'Consolas', monospace;
+        }
+
+        body {
+            background: #000;
+            height: 100vh; 
+            overflow: hidden; 
+            position: relative;
+            color: var(--text-primary);
+            perspective: 1000px;
+        }
+
+        /* Background Layers */
+        .bg-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+        }
+
+        .bg-gradient {
+            background: radial-gradient(ellipse at 30% 50%, rgba(138, 43, 226, 0.15) 0%, transparent 50%),
+                        radial-gradient(ellipse at 70% 50%, rgba(0, 212, 255, 0.15) 0%, transparent 50%),
+                        radial-gradient(ellipse at 50% 100%, rgba(0, 255, 136, 0.1) 0%, transparent 50%);
+            animation: bgPulse 10s ease-in-out infinite;
+        }
+
+        @keyframes bgPulse {
+            0%, 100% { opacity: 0.5; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.1); }
+        }
+
+        /* Animated Grid */
+        .grid-overlay {
+            background-image:
+                linear-gradient(rgba(0,212,255,0.08) 2px, transparent 2px),
+                linear-gradient(90deg, rgba(0,212,255,0.08) 2px, transparent 2px);
+            background-size: 100px 100px;
+            animation: gridMove 60s linear infinite;
+            transform: rotateX(60deg) translateZ(-200px);
+            transform-style: preserve-3d;
+        }
+
+        @keyframes gridMove { 
+            0% { background-position: 0 0; } 
+            100% { background-position: 100px 100px; } 
+        }
+
+        /* Particle System */
+        .particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 2;
+        }
+
+        .particle {
+            position: absolute;
+            background: var(--cyber-blue);
+            border-radius: 50%;
+            filter: blur(1px);
+            animation: particleFloat 15s infinite;
+        }
+
+        @keyframes particleFloat {
+            0% { 
+                transform: translate(0, 100vh) scale(0);
+                opacity: 0;
+            }
+            10% { 
+                opacity: 1;
+            }
+            90% {
+                opacity: 0.5;
+            }
+            100% { 
+                transform: translate(var(--tx), -100vh) scale(1);
+                opacity: 0;
+            }
+        }
+
+        /* Energy Beams */
+        .energy-beam {
+            position: absolute;
+            width: 2px;
+            height: 100%;
+            background: linear-gradient(to bottom, transparent, var(--cyber-blue), transparent);
+            opacity: 0;
+            animation: beamPulse 8s infinite;
+            box-shadow: 0 0 20px var(--cyber-blue);
+        }
+
+        @keyframes beamPulse {
+            0%, 100% { opacity: 0; transform: translateY(-100%); }
+            50% { opacity: 0.6; transform: translateY(0); }
+        }
+
+        /* Scanlines */
+        .scanline {
+            position: absolute;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(to bottom, 
+                transparent, 
+                rgba(0, 212, 255, 0.3),
+                transparent);
+            z-index: 5;
+            animation: scan 6s linear infinite;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+        }
+
+        @keyframes scan {
+            0% { top: 0%; filter: hue-rotate(0deg); }
+            100% { top: 100%; filter: hue-rotate(360deg); }
+        }
+
+        .scanline:nth-child(2) { animation-delay: 2s; }
+        .scanline:nth-child(3) { animation-delay: 4s; }
+
+        /* Vignette */
+        .vignette {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.8) 100%);
+            pointer-events: none;
+            z-index: 8;
+        }
+
+        /* Film Grain */
+        .film-grain {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: url('data:image/svg+xml;utf8,<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(%23noise)" opacity="0.05"/></svg>');
+            animation: grainMove 0.3s steps(1) infinite;
+            pointer-events: none;
+            z-index: 9;
+            opacity: 0.3;
+        }
+
+        @keyframes grainMove {
+            0%, 100% { transform: translate(0, 0); }
+            25% { transform: translate(2px, -2px); }
+            50% { transform: translate(-2px, 2px); }
+            75% { transform: translate(-1px, -1px); }
+        }
+
+        .main-container { 
+            display: flex; 
+            height: 100vh; 
+            width: 100vw; 
+            position: relative;
+            z-index: 10;
+            padding: 20px;
+            gap: 20px;
+        }
+
+        /* Panel Styling */
+        .code-editor-pane, .model-pane { 
+            background: var(--panel-bg); 
+            border: 2px solid var(--panel-border);
+            border-radius: 16px;
+            backdrop-filter: blur(20px) saturate(180%);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 
+                0 0 40px rgba(0, 212, 255, 0.2),
+                inset 0 0 40px rgba(0, 212, 255, 0.05);
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.5s ease;
+        }
+
+        .code-editor-pane:hover, .model-pane:hover {
+            transform: translateZ(10px);
+        }
+
+        .code-editor-pane { 
+            flex: 1;
+            animation: panelSlideIn 1s ease-out;
+        }
+
+        .model-pane { 
+            flex: 1.3;
+            border-color: rgba(0,255,136,0.4);
+            box-shadow: 
+                0 0 40px rgba(0, 255, 136, 0.2),
+                inset 0 0 40px rgba(0, 255, 136, 0.05);
+            animation: panelSlideIn 1s ease-out 0.2s backwards;
+        }
+
+        @keyframes panelSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(50px) rotateX(-10deg);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) rotateX(0);
+            }
+        }
+
+        /* Corner Decorations */
+        .panel-corner {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border: 2px solid var(--cyber-blue);
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .corner-tl { top: -2px; left: -2px; border-right: none; border-bottom: none; }
+        .corner-tr { top: -2px; right: -2px; border-left: none; border-bottom: none; }
+        .corner-bl { bottom: -2px; left: -2px; border-right: none; border-top: none; }
+        .corner-br { bottom: -2px; right: -2px; border-left: none; border-top: none; }
+
+        /* Header */
+        .code-editor-header, .model-header { 
+            padding: 20px 30px; 
+            font-size: 13px; 
+            font-weight: 700; 
+            letter-spacing: 3px; 
+            border-bottom: 2px solid var(--panel-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.3));
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header-glow {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, 
+                transparent, 
+                var(--cyber-blue), 
+                var(--cyber-green),
+                var(--cyber-pink),
+                transparent);
+            animation: headerGlow 4s ease-in-out infinite;
+            filter: blur(2px);
+        }
+
+        @keyframes headerGlow {
+            0%, 100% { 
+                opacity: 0.3; 
+                transform: translateX(-100%);
+            }
+            50% { 
+                opacity: 1; 
+                transform: translateX(100%);
+            }
+        }
+
+        /* Status Indicator */
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--cyber-green);
+            box-shadow: 
+                0 0 10px var(--cyber-green),
+                0 0 20px var(--cyber-green),
+                0 0 30px rgba(0, 255, 136, 0.5);
+            animation: pulse 2s ease-in-out infinite;
+            margin-right: 10px;
+            position: relative;
+        }
+
+        .status-indicator::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: inherit;
+            animation: ripple 2s ease-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.3); }
+        }
+
+        @keyframes ripple {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(3);
+                opacity: 0;
+            }
+        }
+
+        /* Code Control Buttons */
+        .code-controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .code-control-btn {
+            padding: 6px 12px;
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid var(--cyber-blue);
+            border-radius: 6px;
+            color: var(--cyber-blue);
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .code-control-btn:hover {
+            background: rgba(0, 212, 255, 0.2);
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .code-control-btn.active {
+            background: rgba(0, 212, 255, 0.3);
+            border-color: var(--cyber-green);
+            color: var(--cyber-green);
+        }
+
+        /* Matrix Canvas */
+        #matrixCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.4;
+            pointer-events: none;
+            z-index: 1;
+            filter: blur(0.5px);
+        }
+
+        /* Code Display */
+        #codeDisplay {
+            padding: 25px;
+            overflow-y: auto;
+            flex: 1;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.8;
+            position: relative;
+            z-index: 2;
+        }
+
+        #codeDisplay::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        #codeDisplay::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+        }
+
+        #codeDisplay::-webkit-scrollbar-thumb {
+            background: linear-gradient(to bottom, var(--cyber-blue), var(--cyber-green));
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+        }
+
+        .code-line {
+            display: flex;
+            padding: 5px 0;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+            padding-left: 10px;
+            margin-left: -10px;
+            opacity: 0;
+            animation: codeFadeIn 0.5s ease forwards;
+        }
+
+        @keyframes codeFadeIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .code-line:hover {
+            background: rgba(0, 212, 255, 0.1);
+            border-left-color: var(--cyber-blue);
+            transform: translateX(5px);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.2);
+        }
+
+        .line-number {
+            color: var(--text-secondary);
+            margin-right: 25px;
+            user-select: none;
+            min-width: 35px;
+            text-align: right;
+            font-weight: bold;
+            opacity: 0.5;
+        }
+
+        .code-content {
+            color: var(--text-primary);
+            flex: 1;
+        }
+
+        .keyword { 
+            color: var(--cyber-pink); 
+            font-weight: bold;
+            text-shadow: 0 0 5px rgba(255, 121, 198, 0.5);
+        }
+        
+        .string { 
+            color: var(--cyber-green);
+            text-shadow: 0 0 5px rgba(0, 255, 136, 0.3);
+        }
+        
+        .function { 
+            color: var(--cyber-blue);
+            text-shadow: 0 0 5px rgba(0, 212, 255, 0.3);
+        }
+        
+        .comment { 
+            color: var(--text-secondary); 
+            font-style: italic;
+            opacity: 0.7;
+        }
+
+        /* Image Container */
+        .image-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            position: relative;
+            background: 
+                radial-gradient(ellipse at center, rgba(0, 255, 136, 0.05), transparent),
+                #000000;
+            overflow: hidden;
+        }
+
+        /* Energy Rings */
+        .energy-ring {
+            position: absolute;
+            border: 2px solid;
+            border-radius: 50%;
+            opacity: 0.3;
+            animation: ringRotate 20s linear infinite;
+        }
+
+        .energy-ring-1 {
+            width: 400px;
+            height: 400px;
+            border-color: var(--cyber-blue);
+            animation-duration: 20s;
+        }
+
+        .energy-ring-2 {
+            width: 500px;
+            height: 500px;
+            border-color: var(--cyber-green);
+            animation-duration: 30s;
+            animation-direction: reverse;
+        }
+
+        .energy-ring-3 {
+            width: 600px;
+            height: 600px;
+            border-color: var(--cyber-pink);
+            animation-duration: 40s;
+        }
+
+        @keyframes ringRotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Image Styling */
+        .nishi-image {
+            max-width: 85%;
+            max-height: 85%;
+            object-fit: contain;
+            border-radius: 12px;
+            position: relative;
+            z-index: 10;
+            box-shadow: 
+                0 0 60px rgba(0, 255, 136, 0.4),
+                0 0 120px rgba(0, 212, 255, 0.3),
+                inset 0 0 60px rgba(0, 255, 136, 0.1);
+            transition: all 0.5s ease;
+            filter: brightness(1.1) contrast(1.15) saturate(1.1);
+            animation: imageReveal 3s ease-out forwards;
+        }
+
+        @keyframes imageReveal {
+            0% {
+                opacity: 0;
+                transform: scale(0.5) rotateY(90deg);
+                filter: brightness(0) blur(20px);
+            }
+            50% {
+                filter: brightness(1.5) blur(5px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) rotateY(0);
+                filter: brightness(1.1) blur(0);
+            }
+        }
+
+        .nishi-image:hover {
+            transform: scale(1.02);
+            box-shadow: 
+                0 0 80px rgba(0, 255, 136, 0.6),
+                0 0 160px rgba(0, 212, 255, 0.4);
+        }
+
+        /* Image Frame */
+        .image-frame {
+            position: absolute;
+            border: 3px solid var(--cyber-green);
+            border-radius: 12px;
+            pointer-events: none;
+            animation: frameExpand 3s ease-out forwards;
+            box-shadow: 
+                0 0 20px var(--cyber-green),
+                inset 0 0 20px rgba(0, 255, 136, 0.2);
+            z-index: 5;
+        }
+
+        @keyframes frameExpand {
+            0% { 
+                width: 0; 
+                height: 0; 
+                opacity: 0;
+                transform: rotate(180deg);
+            }
+            100% { 
+                width: calc(85% + 6px); 
+                height: calc(85% + 6px); 
+                opacity: 1;
+                transform: rotate(0deg);
+            }
+        }
+
+        /* Corner Markers */
+        .image-marker {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border: 3px solid var(--cyber-blue);
+            z-index: 15;
+            animation: markerPulse 2s ease-in-out infinite;
+        }
+
+        .marker-tl { top: 5%; left: 7.5%; border-right: none; border-bottom: none; }
+        .marker-tr { top: 5%; right: 7.5%; border-left: none; border-bottom: none; }
+        .marker-bl { bottom: 5%; left: 7.5%; border-right: none; border-top: none; }
+        .marker-br { bottom: 5%; right: 7.5%; border-left: none; border-top: none; }
+
+        @keyframes markerPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* Placeholder */
+        .image-placeholder {
+            position: absolute;
+            display: none;
+            text-align: center;
+            color: var(--cyber-blue);
+            flex-direction: column;
+            align-items: center;
+            gap: 25px;
+            z-index: 20;
+        }
+
+        .image-placeholder.show { 
+            display: flex;
+            animation: placeholderFade 1s ease-out;
+        }
+
+        @keyframes placeholderFade {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .placeholder-icon {
+            font-size: 100px;
+            animation: iconPulse 3s ease-in-out infinite;
+            filter: drop-shadow(0 0 20px currentColor);
+        }
+
+        @keyframes iconPulse {
+            0%, 100% { 
+                transform: scale(1) rotate(0deg); 
+                color: var(--cyber-blue); 
+            }
+            50% { 
+                transform: scale(1.15) rotate(5deg); 
+                color: var(--cyber-pink); 
+            }
+        }
+
+        /* Control Panel */
+        .control-panel { 
+            padding: 25px; 
+            background: linear-gradient(135deg, rgba(0,0,0,0.7), rgba(0,0,0,0.5));
+            border-top: 2px solid var(--panel-border);
+            position: relative;
+        }
+
+        .control-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, 
+                transparent,
+                var(--cyber-green),
+                transparent);
+            animation: panelGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes panelGlow {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.4));
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid var(--cyber-blue);
+            border-right: 1px solid rgba(0, 212, 255, 0.2);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, transparent, rgba(0, 212, 255, 0.1));
+            transform: translateX(-100%);
+            transition: transform 0.5s ease;
+        }
+
+        .stat-item:hover::before {
+            transform: translateX(100%);
+        }
+
+        .stat-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 212, 255, 0.3);
+            border-left-color: var(--cyber-green);
+        }
+
+        .stat-label {
+            font-size: 10px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--cyber-green);
+            text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .stat-item:hover .stat-value {
+            color: var(--cyber-blue);
+            text-shadow: 0 0 15px rgba(0, 212, 255, 0.7);
+            transform: scale(1.1);
+        }
+
+        /* Console */
+        .console-log { 
+            height: 140px; 
+            background: linear-gradient(135deg, #000000, #0a0a0a); 
+            padding: 15px; 
+            font-size: 12px; 
+            color: var(--cyber-green); 
+            overflow-y: auto;
+            border-radius: 8px;
+            border: 2px solid rgba(0, 255, 136, 0.3);
+            font-family: 'Consolas', monospace;
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.8);
+            position: relative;
+        }
+
+        .console-log::before {
+            content: '>';
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            color: var(--cyber-green);
+            animation: cursorBlink 1s step-end infinite;
+        }
+
+        @keyframes cursorBlink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        .console-log::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .console-log::-webkit-scrollbar-track {
+            background: #000;
+            border-radius: 10px;
+        }
+
+        .console-log::-webkit-scrollbar-thumb {
+            background: linear-gradient(to bottom, var(--cyber-green), var(--cyber-blue));
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+        }
+
+        .console-line {
+            margin-bottom: 6px;
+            animation: consoleFadeIn 0.4s ease-out;
+            padding-left: 15px;
+            border-left: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .console-line:hover {
+            border-left-color: var(--cyber-blue);
+            padding-left: 20px;
+        }
+
+        @keyframes consoleFadeIn {
+            from { 
+                opacity: 0; 
+                transform: translateX(-15px);
+                filter: blur(5px);
+            }
+            to { 
+                opacity: 1; 
+                transform: translateX(0);
+                filter: blur(0);
+            }
+        }
+
+        .console-timestamp {
+            color: var(--cyber-blue);
+            margin-right: 10px;
+            font-weight: bold;
+        }
+
+        .console-error { 
+            color: var(--cyber-red);
+            text-shadow: 0 0 5px rgba(255, 46, 99, 0.5);
+        }
+        
+        .console-success { 
+            color: var(--cyber-green);
+            text-shadow: 0 0 5px rgba(0, 255, 136, 0.5);
+        }
+        
+        .console-warning { 
+            color: var(--cyber-yellow);
+            text-shadow: 0 0 5px rgba(255, 237, 78, 0.5);
+        }
+
+        /* Progress Bar */
+        .progress-container { 
+            position: absolute; 
+            bottom: 0; 
+            width: 100%; 
+            padding: 25px; 
+            background: linear-gradient(to top, rgba(0,0,0,0.98), transparent);
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .progress-bar { 
+            height: 16px; 
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.6)); 
+            border-radius: 8px; 
+            overflow: hidden;
+            border: 2px solid rgba(0, 212, 255, 0.4);
+            position: relative;
+            box-shadow: 
+                inset 0 0 20px rgba(0, 0, 0, 0.8),
+                0 4px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .progress-bar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(255, 255, 255, 0.1), 
+                transparent);
+            animation: progressShine 2s linear infinite;
+        }
+
+        @keyframes progressShine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(200%); }
+        }
+
+        .progress-fill { 
+            height: 100%; 
+            width: 0%; 
+            background: linear-gradient(90deg, 
+                var(--cyber-blue) 0%, 
+                var(--cyber-green) 50%,
+                var(--cyber-pink) 100%);
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            box-shadow: 
+                0 0 20px rgba(0, 212, 255, 0.8),
+                inset 0 0 20px rgba(255, 255, 255, 0.3);
+            animation: progressGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes progressGlow {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.3); }
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100px;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(255, 255, 255, 0.5));
+            animation: fillShimmer 1.5s infinite;
+        }
+
+        @keyframes fillShimmer {
+            0% { transform: translateX(-100px); }
+            100% { transform: translateX(0); }
+        }
+
+        #progressLabel {
+            margin-bottom: 12px;
+            font-size: 13px;
+            letter-spacing: 2px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .progress-percentage {
+            color: var(--cyber-green);
+            font-weight: bold;
+            font-size: 16px;
+            text-shadow: 0 0 10px rgba(0, 255, 136, 0.7);
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .cyber-button {
+            flex: 1;
+            padding: 14px 24px;
+            background: linear-gradient(135deg, 
+                rgba(0, 212, 255, 0.1), 
+                rgba(0, 212, 255, 0.05));
+            border: 2px solid var(--cyber-blue);
+            border-radius: 8px;
+            color: var(--cyber-blue);
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            text-transform: uppercase;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cyber-button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: radial-gradient(circle, rgba(0, 212, 255, 0.3), transparent);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s ease, height 0.6s ease;
+            border-radius: 50%;
+        }
+
+        .cyber-button:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .cyber-button:hover {
+            background: linear-gradient(135deg, 
+                rgba(0, 212, 255, 0.2), 
+                rgba(0, 212, 255, 0.1));
+            box-shadow: 
+                0 0 30px rgba(0, 212, 255, 0.6),
+                inset 0 0 20px rgba(0, 212, 255, 0.2);
+            transform: translateY(-3px) scale(1.02);
+            border-color: var(--cyber-green);
+            color: var(--cyber-green);
+        }
+
+        .cyber-button:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        /* Reset Button Special Styling */
+        .cyber-button.reset {
+            border-color: var(--cyber-red);
+            color: var(--cyber-red);
+            background: linear-gradient(135deg, 
+                rgba(255, 46, 99, 0.1), 
+                rgba(255, 46, 99, 0.05));
+        }
+
+        .cyber-button.reset::before {
+            background: radial-gradient(circle, rgba(255, 46, 99, 0.3), transparent);
+        }
+
+        .cyber-button.reset:hover {
+            background: linear-gradient(135deg, 
+                rgba(255, 46, 99, 0.2), 
+                rgba(255, 46, 99, 0.1));
+            box-shadow: 
+                0 0 30px rgba(255, 46, 99, 0.6),
+                inset 0 0 20px rgba(255, 46, 99, 0.2);
+            border-color: var(--cyber-red);
+            color: var(--cyber-red);
+        }
+
+        .cyber-button.success {
+            border-color: var(--cyber-green);
+            color: var(--cyber-green);
+            background: linear-gradient(135deg, 
+                rgba(0, 255, 136, 0.1), 
+                rgba(0, 255, 136, 0.05));
+        }
+
+        .cyber-button.success::before {
+            background: radial-gradient(circle, rgba(0, 255, 136, 0.3), transparent);
+        }
+
+        .cyber-button.success:hover {
+            background: linear-gradient(135deg, 
+                rgba(0, 255, 136, 0.2), 
+                rgba(0, 255, 136, 0.1));
+            box-shadow: 
+                0 0 30px rgba(0, 255, 136, 0.6),
+                inset 0 0 20px rgba(0, 255, 136, 0.2);
+        }
+
+        .cyber-button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .cyber-button:disabled:hover {
+            box-shadow: none;
+            border-color: inherit;
+            color: inherit;
+        }
+
+        .cyber-button i {
+            position: relative;
+            z-index: 1;
+            margin-right: 8px;
+        }
+
+        .cyber-button span {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Loading Overlay */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: overlayFadeOut 2s ease-out 2s forwards;
+        }
+
+        @keyframes overlayFadeOut {
+            to {
+                opacity: 0;
+                pointer-events: none;
+            }
+        }
+
+        .loading-spinner {
+            width: 100px;
+            height: 100px;
+            border: 4px solid rgba(0, 212, 255, 0.2);
+            border-top: 4px solid var(--cyber-blue);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            box-shadow: 0 0 40px rgba(0, 212, 255, 0.5);
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            margin-top: 30px;
+            font-size: 18px;
+            letter-spacing: 4px;
+            color: var(--cyber-blue);
+            animation: textPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes textPulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* Holographic Effect */
+        .holographic {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .holographic::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                45deg,
+                transparent 30%,
+                rgba(0, 212, 255, 0.1) 50%,
+                transparent 70%
+            );
+            animation: holoRotate 15s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes holoRotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .main-container {
+                flex-direction: column;
+                padding: 15px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .code-editor-pane, .model-pane {
+                max-height: 48vh;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            #codeDisplay {
+                font-size: 11px;
+            }
+
+            .code-controls {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Layers -->
+    <div class="bg-layer bg-gradient"></div>
+    <div class="bg-layer grid-overlay"></div>
+    
+    <!-- Scanlines -->
+    <div class="bg-layer scanline"></div>
+    <div class="bg-layer scanline"></div>
+    <div class="bg-layer scanline"></div>
+    
+    <!-- Energy Beams -->
+    <div class="energy-beam" style="left: 20%; animation-delay: 0s;"></div>
+    <div class="energy-beam" style="left: 50%; animation-delay: 2s;"></div>
+    <div class="energy-beam" style="left: 80%; animation-delay: 4s;"></div>
+    
+    <!-- Effects -->
+    <div class="bg-layer vignette"></div>
+    <div class="bg-layer film-grain"></div>
+    <div class="particles" id="particles"></div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">INITIALIZING CYBERGENESIS</div>
+    </div>
+
+    <div class="main-container">
+        <!-- Code Editor Pane -->
+        <div class="code-editor-pane holographic">
+            <div class="panel-corner corner-tl"></div>
+            <div class="panel-corner corner-tr"></div>
+            <div class="panel-corner corner-bl"></div>
+            <div class="panel-corner corner-br"></div>
+            
+            <div class="code-editor-header">
+                <div class="header-glow"></div>
+                <span><i class="fas fa-code"></i> CYBERNETIC CONSTRUCTION MODULE</span>
+                <div class="code-controls">
+                    <button class="code-control-btn active" id="playPauseBtn" onclick="toggleCodePlayback()">
+                        <i class="fas fa-pause"></i>
+                        <span id="playPauseText">PAUSE</span>
+                    </button>
+                    <button class="code-control-btn" onclick="restartCode()">
+                        <i class="fas fa-redo"></i>
+                        RESET
+                    </button>
+                    <span style="font-size: 10px; color: var(--text-secondary);">v4.0.2</span>
+                </div>
+            </div>
+            <canvas id="matrixCanvas"></canvas>
+            <div id="codeDisplay"></div>
+        </div>
+
+        <!-- Model Pane -->
+        <div class="model-pane holographic">
+            <div class="panel-corner corner-tl"></div>
+            <div class="panel-corner corner-tr"></div>
+            <div class="panel-corner corner-bl"></div>
+            <div class="panel-corner corner-br"></div>
+            
+            <div class="model-header">
+                <div class="header-glow"></div>
+                <span><span class="status-indicator"></span>NEURAL ANDROID - NISHI v2.0</span>
+                <span id="statusBadge" style="font-size: 10px; padding: 5px 15px; background: rgba(0,255,136,0.2); border-radius: 15px; color: var(--cyber-green); border: 1px solid var(--cyber-green);">
+                    INITIALIZING
+                </span>
+            </div>
+            
+            <div class="image-container">
+                <!-- Energy Rings -->
+                <div class="energy-ring energy-ring-1"></div>
+                <div class="energy-ring energy-ring-2"></div>
+                <div class="energy-ring energy-ring-3"></div>
+                
+                <!-- Image Frame and Markers -->
+                <div class="image-frame"></div>
+                <div class="image-marker marker-tl"></div>
+                <div class="image-marker marker-tr"></div>
+                <div class="image-marker marker-bl"></div>
+                <div class="image-marker marker-br"></div>
+                
+                <img src="img1.png" alt="Nishi Android" class="nishi-image" id="nishiImage" onerror="handleImageError()">
+                
+                <div class="image-placeholder" id="imagePlaceholder">
+                    <i class="fas fa-exclamation-triangle placeholder-icon"></i>
+                    <div>
+                        <p style="font-size: 20px; font-weight: bold; margin-bottom: 12px;">IMAGE NOT FOUND</p>
+                        <p style="font-size: 14px; color: var(--text-secondary);">img1.png is missing from the directory</p>
+                        <p style="font-size: 12px; color: var(--text-secondary); margin-top: 12px;">Place your Nishi model image in the same folder as this HTML file</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="control-panel">
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-label">Neural Core</div>
+                        <div class="stat-value" id="neuralStatus">OFFLINE</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Biomech Sync</div>
+                        <div class="stat-value" id="biomechStatus">0%</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Power Level</div>
+                        <div class="stat-value" id="powerStatus">0 kW</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">AI Coherence</div>
+                        <div class="stat-value" id="aiStatus">PENDING</div>
+                    </div>
+                </div>
+                
+                <div class="console-log" id="consoleContent"></div>
+                
+                <div class="action-buttons">
+                    <button class="cyber-button reset" onclick="fullSystemReset()">
+                        <i class="fas fa-power-off"></i>
+                        <span>SYSTEM RESET</span>
+                    </button>
+                    <button class="cyber-button" onclick="restartSequence()">
+                        <i class="fas fa-redo"></i>
+                        <span>RESTART</span>
+                    </button>
+                    <button class="cyber-button success" onclick="runDiagnostics()" id="diagButton" disabled>
+                        <i class="fas fa-stethoscope"></i>
+                        <span>DIAGNOSTICS</span>
+                    </button>
+                    <button class="cyber-button" onclick="toggleTheme()">
+                        <i class="fas fa-palette"></i>
+                        <span>THEME</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="progress-container">
+        <div id="progressLabel">
+            <span>LOADING CORE SYSTEMS...</span>
+            <span class="progress-percentage" id="progressPercent">0%</span>
+        </div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+    </div>
+
+    <script>
+        // Core Variables
+        const consoleContent = document.getElementById('consoleContent');
+        const progressFill = document.getElementById('progressFill');
+        const progressLabel = document.getElementById('progressLabel');
+        const progressPercent = document.getElementById('progressPercent');
+        const codeDisplay = document.getElementById('codeDisplay');
+        
+        let progress = 0;
+        let constructionInterval;
+        let isComplete = false;
+        let codePlaybackRunning = true;
+        let codePlaybackInterval;
+        let currentCodeIndex = 0;
+
+        // Enhanced Code Snippets
+        const codeSnippets = [
+            { line: 1, content: '<span class="comment">// ═══════════════════════════════════════════════════</span>' },
+            { line: 2, content: '<span class="comment">// CYBERGENESIS - NEURAL ANDROID CONSTRUCTION SYSTEM</span>' },
+            { line: 3, content: '<span class="comment">// ═══════════════════════════════════════════════════</span>' },
+            { line: 4, content: '' },
+            { line: 5, content: '<span class="keyword">import</span> { <span class="function">QuantumCore</span>, <span class="function">BiomechEngine</span>, <span class="function">AIMatrix</span> } <span class="keyword">from</span> <span class="string">\'@cybergen/core\'</span>;' },
+            { line: 6, content: '<span class="keyword">import</span> { <span class="function">NeuralNetwork</span>, <span class="function">Consciousness</span> } <span class="keyword">from</span> <span class="string">\'@cybergen/ai\'</span>;' },
+            { line: 7, content: '' },
+            { line: 8, content: '<span class="keyword">class</span> <span class="function">NeuralAndroid</span> <span class="keyword">extends</span> <span class="function">CyberneticBeing</span> {' },
+            { line: 9, content: '  <span class="comment">// Core Systems Initialization</span>' },
+            { line: 10, content: '  <span class="keyword">constructor</span>(config) {' },
+            { line: 11, content: '    <span class="keyword">super</span>(config);' },
+            { line: 12, content: '    <span class="keyword">this</span>.core = <span class="keyword">new</span> <span class="function">QuantumCore</span>({ frequency: <span class="string">\'7.83Hz\'</span> });' },
+            { line: 13, content: '    <span class="keyword">this</span>.biomech = <span class="keyword">new</span> <span class="function">BiomechEngine</span>({ power: <span class="string">\'5.2kW\'</span> });' },
+            { line: 14, content: '    <span class="keyword">this</span>.consciousness = <span class="keyword">new</span> <span class="function">AIMatrix</span>({ layers: 128 });' },
+            { line: 15, content: '    <span class="keyword">this</span>.neuralNet = <span class="keyword">new</span> <span class="function">NeuralNetwork</span>({ nodes: 10000 });' },
+            { line: 16, content: '  }' },
+            { line: 17, content: '' },
+            { line: 18, content: '  <span class="comment">// Initialize neural pathways with quantum entanglement</span>' },
+            { line: 19, content: '  <span class="keyword">async</span> <span class="function">initialize</span>() {' },
+            { line: 20, content: '    <span class="keyword">await</span> <span class="keyword">this</span>.core.<span class="function">boot</span>();' },
+            { line: 21, content: '    <span class="keyword">await</span> <span class="keyword">this</span>.biomech.<span class="function">sync</span>();' },
+            { line: 22, content: '    <span class="keyword">await</span> <span class="keyword">this</span>.consciousness.<span class="function">awaken</span>();' },
+            { line: 23, content: '    <span class="keyword">await</span> <span class="keyword">this</span>.neuralNet.<span class="function">calibrate</span>();' },
+            { line: 24, content: '    <span class="keyword">return</span> <span class="keyword">this</span>.<span class="function">selfTest</span>();' },
+            { line: 25, content: '  }' },
+            { line: 26, content: '' },
+            { line: 27, content: '  <span class="comment">// Primary consciousness loop - Perceive, Think, Act</span>' },
+            { line: 28, content: '  <span class="keyword">async</span> <span class="function">run</span>() {' },
+            { line: 29, content: '    <span class="keyword">while</span>(<span class="keyword">this</span>.active && <span class="keyword">this</span>.consciousness.coherent) {' },
+            { line: 30, content: '      <span class="keyword">const</span> input = <span class="keyword">await</span> <span class="keyword">this</span>.<span class="function">perceive</span>();' },
+            { line: 31, content: '      <span class="keyword">const</span> decision = <span class="keyword">await</span> <span class="keyword">this</span>.<span class="function">think</span>(input);' },
+            { line: 32, content: '      <span class="keyword">await</span> <span class="keyword">this</span>.<span class="function">act</span>(decision);' },
+            { line: 33, content: '      <span class="keyword">await</span> <span class="keyword">this</span>.<span class="function">dream</span>(); <span class="comment">// Neural consolidation</span>' },
+            { line: 34, content: '    }' },
+            { line: 35, content: '  }' },
+            { line: 36, content: '' },
+            { line: 37, content: '  <span class="comment">// Advanced sensory processing</span>' },
+            { line: 38, content: '  <span class="keyword">async</span> <span class="function">perceive</span>() {' },
+            { line: 39, content: '    <span class="keyword">return</span> {' },
+            { line: 40, content: '      visual: <span class="keyword">await</span> <span class="keyword">this</span>.sensors.camera.<span class="function">capture</span>(),' },
+            { line: 41, content: '      audio: <span class="keyword">await</span> <span class="keyword">this</span>.sensors.microphone.<span class="function">listen</span>(),' },
+            { line: 42, content: '      tactile: <span class="keyword">await</span> <span class="keyword">this</span>.sensors.touch.<span class="function">read</span>()' },
+            { line: 43, content: '    };' },
+            { line: 44, content: '  }' },
+            { line: 45, content: '' },
+            { line: 46, content: '  <span class="comment">// Cognitive decision-making engine</span>' },
+            { line: 47, content: '  <span class="keyword">async</span> <span class="function">think</span>(input) {' },
+            { line: 48, content: '    <span class="keyword">const</span> processed = <span class="keyword">await</span> <span class="keyword">this</span>.consciousness.<span class="function">process</span>(input);' },
+            { line: 49, content: '    <span class="keyword">const</span> decision = <span class="keyword">await</span> <span class="keyword">this</span>.neuralNet.<span class="function">decide</span>(processed);' },
+            { line: 50, content: '    <span class="keyword">return</span> decision;' },
+            { line: 51, content: '  }' },
+            { line: 52, content: '' },
+            { line: 53, content: '  <span class="comment">// Execute actions through biomechanical systems</span>' },
+            { line: 54, content: '  <span class="keyword">async</span> <span class="function">act</span>(decision) {' },
+            { line: 55, content: '    <span class="keyword">await</span> <span class="keyword">this</span>.biomech.<span class="function">execute</span>(decision);' },
+            { line: 56, content: '    <span class="keyword">await</span> <span class="keyword">this</span>.<span class="function">logAction</span>(decision);' },
+            { line: 57, content: '  }' },
+            { line: 58, content: '' },
+            { line: 59, content: '  <span class="comment">// Neural consolidation during idle cycles</span>' },
+            { line: 60, content: '  <span class="keyword">async</span> <span class="function">dream</span>() {' },
+            { line: 61, content: '    <span class="keyword">await</span> <span class="keyword">this</span>.neuralNet.<span class="function">consolidate</span>();' },
+            { line: 62, content: '    <span class="keyword">await</span> <span class="keyword">this</span>.consciousness.<span class="function">optimize</span>();' },
+            { line: 63, content: '  }' },
+            { line: 64, content: '}' },
+            { line: 65, content: '' },
+            { line: 66, content: '<span class="comment">// Deploy Nishi instance</span>' },
+            { line: 67, content: '<span class="keyword">const</span> nishi = <span class="keyword">new</span> <span class="function">NeuralAndroid</span>({' },
+            { line: 68, content: '  name: <span class="string">\'Nishi\'</span>,' },
+            { line: 69, content: '  version: <span class="string">\'2.0\'</span>,' },
+            { line: 70, content: '  designation: <span class="string">\'CG-NISHI-001\'</span>' },
+            { line: 71, content: '});' },
+            { line: 72, content: '' },
+            { line: 73, content: '<span class="keyword">await</span> nishi.<span class="function">initialize</span>();' },
+            { line: 74, content: 'console.<span class="function">log</span>(<span class="string">\'⚡ NISHI IS ONLINE ⚡\'</span>);' },
+            { line: 75, content: '<span class="keyword">await</span> nishi.<span class="function">run</span>();' },
+        ];
+
+        // Console Logging
+        function logToConsole(msg, type = 'normal') {
+            const timestamp = new Date().toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const div = document.createElement('div');
+            div.className = `console-line console-${type}`;
+            div.innerHTML = `<span class="console-timestamp">[${timestamp}]</span> ${msg}`;
+            consoleContent.appendChild(div);
+            consoleContent.scrollTop = consoleContent.scrollHeight;
+        }
+
+        // Handle Image Error
+        function handleImageError() {
+            document.getElementById('nishiImage').style.display = 'none';
+            document.getElementById('imagePlaceholder').classList.add('show');
+            logToConsole("⚠ ERROR: Could not find img1.png in directory.", 'error');
+            logToConsole("⚙ Please place your Nishi model image in the same folder.", 'warning');
+        }
+
+        // Display Code Continuously
+        function displayCodeContinuously() {
+            if (!codePlaybackRunning) return;
+
+            if (currentCodeIndex >= codeSnippets.length) {
+                currentCodeIndex = 0;
+                // Clear display before restarting
+                setTimeout(() => {
+                    codeDisplay.innerHTML = '';
+                }, 1000);
+                return;
+            }
+
+            const snippet = codeSnippets[currentCodeIndex];
+            const lineDiv = document.createElement('div');
+            lineDiv.className = 'code-line';
+            lineDiv.innerHTML = `
+                <span class="line-number">${snippet.line}</span>
+                <span class="code-content">${snippet.content}</span>
+            `;
+            codeDisplay.appendChild(lineDiv);
+            
+            // Auto-scroll to bottom
+            codeDisplay.scrollTop = codeDisplay.scrollHeight;
+            
+            currentCodeIndex++;
+        }
+
+        // Start Continuous Code Playback
+        function startCodePlayback() {
+            if (codePlaybackInterval) {
+                clearInterval(codePlaybackInterval);
+            }
+            codePlaybackInterval = setInterval(displayCodeContinuously, 100);
+        }
+
+        // Toggle Code Playback
+        function toggleCodePlayback() {
+            codePlaybackRunning = !codePlaybackRunning;
+            const btn = document.getElementById('playPauseBtn');
+            const text = document.getElementById('playPauseText');
+            
+            if (codePlaybackRunning) {
+                btn.classList.add('active');
+                btn.querySelector('i').className = 'fas fa-pause';
+                text.textContent = 'PAUSE';
+                startCodePlayback();
+                logToConsole("⚙ Code playback resumed", 'normal');
+            } else {
+                btn.classList.remove('active');
+                btn.querySelector('i').className = 'fas fa-play';
+                text.textContent = 'PLAY';
+                clearInterval(codePlaybackInterval);
+                logToConsole("⚙ Code playback paused", 'normal');
+            }
+        }
+
+        // Restart Code Display
+        function restartCode() {
+            currentCodeIndex = 0;
+            codeDisplay.innerHTML = '';
+            if (!codePlaybackRunning) {
+                codePlaybackRunning = true;
+                const btn = document.getElementById('playPauseBtn');
+                const text = document.getElementById('playPauseText');
+                btn.classList.add('active');
+                btn.querySelector('i').className = 'fas fa-pause';
+                text.textContent = 'PAUSE';
+                startCodePlayback();
+            }
+            logToConsole("⚙ Code display restarted", 'normal');
+        }
+
+        // Construction Sequence
+        function startConstruction() {
+            progress = 0;
+            constructionInterval = setInterval(() => {
+                progress += 1.5;
+                progressFill.style.width = progress + "%";
+                progressPercent.textContent = Math.floor(progress) + "%";
+                
+                // Progress Milestones
+                if(progress === 5) {
+                    logToConsole("⚡ Quantum core initialization...", 'normal');
+                }
+                if(progress === 12) {
+                    logToConsole("✓ Quantum entanglement established", 'success');
+                }
+                if(progress === 20) {
+                    logToConsole("✓ Neural Core: LINKED", 'success');
+                    document.getElementById('neuralStatus').textContent = 'ONLINE';
+                }
+                if(progress === 28) {
+                    logToConsole("⚙ Loading biomechanical drivers...", 'normal');
+                }
+                if(progress === 35) {
+                    logToConsole("⚙ Synchronizing motor functions...", 'normal');
+                    progressLabel.querySelector('span:first-child').textContent = 'SYNCHRONIZING BIOMECHANICS...';
+                }
+                if(progress === 45) {
+                    logToConsole("✓ Biomechanical Sync: 50%", 'success');
+                    document.getElementById('biomechStatus').textContent = '50%';
+                }
+                if(progress === 55) {
+                    logToConsole("⚡ Calibrating power distribution systems...", 'normal');
+                    document.getElementById('powerStatus').textContent = '2.5 kW';
+                }
+                if(progress === 65) {
+                    logToConsole("✓ Power systems online", 'success');
+                    document.getElementById('powerStatus').textContent = '4.1 kW';
+                    progressLabel.querySelector('span:first-child').textContent = 'ESTABLISHING NEURAL NETWORK...';
+                }
+                if(progress === 72) {
+                    logToConsole("⚙ Initializing neural pathways...", 'normal');
+                }
+                if(progress === 80) {
+                    logToConsole("✓ Visual Interface: ONLINE", 'success');
+                    document.getElementById('biomechStatus').textContent = '100%';
+                    document.getElementById('powerStatus').textContent = '5.2 kW';
+                }
+                if(progress === 87) {
+                    logToConsole("⚙ Establishing AI consciousness matrix...", 'normal');
+                    progressLabel.querySelector('span:first-child').textContent = 'AWAKENING CONSCIOUSNESS...';
+                }
+                if(progress === 93) {
+                    logToConsole("✓ Consciousness coherence achieved", 'success');
+                }
+                
+                if(progress >= 100) {
+                    clearInterval(constructionInterval);
+                    progressFill.style.width = "100%";
+                    progressPercent.textContent = '100%';
+                    progressLabel.querySelector('span:first-child').textContent = 'CONSTRUCTION COMPLETE';
+                    
+                    setTimeout(() => {
+                        logToConsole("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", 'success');
+                        logToConsole("⚡ NISHI IS ONLINE ⚡", 'success');
+                        logToConsole("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", 'success');
+                        logToConsole("✓ All systems operational. Welcome, Commander.", 'success');
+                        
+                        document.getElementById('statusBadge').textContent = 'OPERATIONAL';
+                        document.getElementById('statusBadge').style.background = 'rgba(0,255,136,0.3)';
+                        document.getElementById('statusBadge').style.boxShadow = '0 0 20px rgba(0,255,136,0.5)';
+                        document.getElementById('aiStatus').textContent = 'COHERENT';
+                        document.getElementById('diagButton').disabled = false;
+                        isComplete = true;
+                    }, 500);
+                }
+            }, 150);
+        }
+
+        // Full System Reset
+        function fullSystemReset() {
+            logToConsole("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", 'error');
+            logToConsole("⚠ FULL SYSTEM RESET INITIATED", 'error');
+            logToConsole("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", 'error');
+            logToConsole("⚙ Shutting down all systems...", 'warning');
+            
+            // Animate progress going backwards
+            let resetProgress = 100;
+            const resetInterval = setInterval(() => {
+                resetProgress -= 5;
+                progressFill.style.width = resetProgress + "%";
+                progressPercent.textContent = Math.floor(resetProgress) + "%";
+                
+                if (resetProgress <= 0) {
+                    clearInterval(resetInterval);
+                    setTimeout(() => {
+                        location.reload();
+                    }, 500);
+                }
+            }, 50);
+        }
+
+        // Restart Sequence
+        function restartSequence() {
+            logToConsole("⚠ System restart initiated...", 'warning');
+            setTimeout(() => {
+                location.reload();
+            }, 500);
+        }
+
+        // Diagnostics
+        function runDiagnostics() {
+            if(!isComplete) return;
+            
+            logToConsole("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", 'warning');
+            logToConsole("⚙ Running comprehensive system diagnostics...", 'warning');
+            
+            const diagnostics = [
+                { delay: 500, msg: "✓ Neural pathways: OPTIMAL (10,000 nodes active)", status: 'success' },
+                { delay: 1000, msg: "✓ Motor functions: OPTIMAL (Response time: 0.2ms)", status: 'success' },
+                { delay: 1500, msg: "✓ Cognitive processing: OPTIMAL (128 layer neural net)", status: 'success' },
+                { delay: 2000, msg: "✓ Power distribution: OPTIMAL (5.2kW sustained)", status: 'success' },
+                { delay: 2500, msg: "✓ Quantum core stability: 99.8%", status: 'success' },
+                { delay: 3000, msg: "✓ Consciousness coherence: NOMINAL", status: 'success' },
+                { delay: 3500, msg: "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", status: 'success' },
+                { delay: 4000, msg: "⚡ Diagnostics complete. All systems nominal.", status: 'success' }
+            ];
+            
+            diagnostics.forEach(diag => {
+                setTimeout(() => {
+                    logToConsole(diag.msg, diag.status);
+                }, diag.delay);
+            });
+        }
+
+        // Theme Toggle
+        let themeIndex = 0;
+        const themes = [
+            { name: 'Cyber Matrix', blue: '#00d4ff', green: '#00ff88', pink: '#ff79c6' },
+            { name: 'Neon Dreams', blue: '#ff6b9d', green: '#c792ea', pink: '#ffd700' },
+            { name: 'Toxic Waste', blue: '#39ff14', green: '#ccff00', pink: '#00ff00' },
+            { name: 'Deep Ocean', blue: '#00bfff', green: '#4682b4', pink: '#1e90ff' },
+            { name: 'Sunset Cyber', blue: '#ff4500', green: '#ff8c00', pink: '#ffd700' }
+        ];
+
+        function toggleTheme() {
+            themeIndex = (themeIndex + 1) % themes.length;
+            const theme = themes[themeIndex];
+            
+            document.documentElement.style.setProperty('--cyber-blue', theme.blue);
+            document.documentElement.style.setProperty('--cyber-green', theme.green);
+            document.documentElement.style.setProperty('--cyber-pink', theme.pink);
+            
+            logToConsole(`⚙ Theme switched to: ${theme.name}`, 'normal');
+        }
+
+        // Particle System
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            for(let i = 0; i < 100; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                const size = Math.random() * 3 + 1;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.setProperty('--tx', (Math.random() - 0.5) * 200 + 'px');
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (Math.random() * 10 + 15) + 's';
+                
+                const colors = ['var(--cyber-blue)', 'var(--cyber-green)', 'var(--cyber-pink)'];
+                particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Matrix Rain Effect
+        class MatrixRain {
+            constructor(canvasId) {
+                this.canvas = document.getElementById(canvasId);
+                this.ctx = this.canvas.getContext('2d');
+                this.characters = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン01010101ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+                this.fontSize = 14;
+                this.columns = 0;
+                this.drops = [];
+                
+                this.resizeCanvas();
+                this.init();
+                window.addEventListener('resize', () => this.resizeCanvas());
+            }
+
+            resizeCanvas() {
+                this.canvas.width = this.canvas.offsetWidth;
+                this.canvas.height = this.canvas.offsetHeight;
+                this.columns = Math.floor(this.canvas.width / this.fontSize);
+                this.drops = Array(this.columns).fill(1);
+            }
+
+            init() {
+                for(let i = 0; i < this.columns; i++) {
+                    this.drops[i] = Math.random() * -100;
+                }
+            }
+
+            draw() {
+                this.ctx.fillStyle = 'rgba(10, 10, 10, 0.08)';
+                this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+                this.ctx.font = this.fontSize + 'px monospace';
+
+                for(let i = 0; i < this.drops.length; i++) {
+                    const char = this.characters[Math.floor(Math.random() * this.characters.length)];
+                    const x = i * this.fontSize;
+                    const y = this.drops[i] * this.fontSize;
+                    
+                    const gradient = this.ctx.createLinearGradient(x, y - this.fontSize * 25, x, y);
+                    gradient.addColorStop(0, 'rgba(0, 255, 136, 0)');
+                    gradient.addColorStop(0.3, 'rgba(0, 255, 136, 0.3)');
+                    gradient.addColorStop(0.7, 'rgba(0, 255, 136, 0.7)');
+                    gradient.addColorStop(1, 'rgba(0, 255, 136, 1)');
+                    this.ctx.fillStyle = gradient;
+                    
+                    this.ctx.fillText(char, x, y);
+
+                    if(Math.random() > 0.98) {
+                        this.ctx.fillStyle = 'rgba(0, 212, 255, 0.8)';
+                        this.ctx.fillText(char, x, y);
+                    }
+
+                    if(y > this.canvas.height && Math.random() > 0.975) {
+                        this.drops[i] = 0;
+                    }
+
+                    this.drops[i]++;
+                }
+            }
+
+            start() {
+                setInterval(() => this.draw(), 40);
+            }
+        }
+
+        let matrixRain;
+
+        // Initialize
+        window.onload = () => {
+            createParticles();
+            
+            matrixRain = new MatrixRain('matrixCanvas');
+            matrixRain.start();
+            
+            logToConsole("⚡ CyberGenesis Interface v4.0-ADVANCED loaded.", 'success');
+            logToConsole("⚙ Searching for img1.png...", 'normal');
+            logToConsole("⚙ Preparing construction sequence...", 'normal');
+            
+            setTimeout(() => {
+                startCodePlayback();
+                startConstruction();
+            }, 2500);
+        };
+    </script>
+</body>
+</html>
